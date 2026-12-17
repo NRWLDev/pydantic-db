@@ -34,6 +34,7 @@ classifiers = [
 dependencies = [
     "eval-type-backport>=0.2.2",
     "pydantic >= 2",
+    "typing-extensions >= 4.6",
 ]
 
 [project.urls]
@@ -151,9 +152,6 @@ known-first-party = ["pydantic_db"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-
-[tool.ty.rules]
-unresolved-attribute = "ignore"
 
 [tool.ty.terminal]
 output-format = "concise"
