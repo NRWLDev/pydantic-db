@@ -5,6 +5,7 @@ import typing
 from collections import defaultdict
 
 import pydantic
+from typing_extensions import Self
 
 DictConvertible = typing.Mapping[str, typing.Any] | typing.Iterable[tuple[str, typing.Any]]
 
@@ -50,7 +51,7 @@ class Model(pydantic.BaseModel):
     @classmethod
     def _process_list(
         cls,
-        annotation: typing.GenericAlias[list],
+        annotation: types.GenericAlias,
         args: tuple[typing.Any] | None = None,
     ) -> ModelConfig | None:
         """Parse a list annotation to determine if it is a Model field."""
@@ -77,7 +78,7 @@ class Model(pydantic.BaseModel):
                 break
 
             # For optional lists, process the internal type annotation
-            if type(arg) is typing.GenericAlias and arg.__origin__ is list:
+            if type(arg) is types.GenericAlias and arg.__origin__ is list:
                 ret = cls._process_list(arg, args)
                 if ret:
                     break
@@ -85,7 +86,7 @@ class Model(pydantic.BaseModel):
         return ret
 
     @classmethod
-    def _pdb_model_fields(cls: type[typing.Self]) -> dict[str, ModelConfig]:
+    def _pdb_model_fields(cls: type[Self]) -> dict[str, ModelConfig]:
         """Extract model fields along with configuration details.
 
         Determine if a field refers to a Model, if it is optional and if it is
@@ -100,7 +101,7 @@ class Model(pydantic.BaseModel):
                     mc = cls._process_union(annotation)
                     if mc:
                         ret[field] = mc
-                elif type(annotation) is typing.GenericAlias and annotation.__origin__ is list:
+                elif type(annotation) is types.GenericAlias and annotation.__origin__ is list:
                     mc = cls._process_list(annotation)
                     if mc:
                         ret[field] = mc
@@ -127,7 +128,7 @@ class Model(pydantic.BaseModel):
         return False
 
     @classmethod
-    def _parse_result(cls: type[typing.Self], result: DictConvertible, *, prefix: str = "") -> dict:
+    def _parse_result(cls: type[Self], result: DictConvertible, *, prefix: str = "") -> dict:
         """Convert a database result representation to a dict.
 
         Additionally parse any `model_prefix__*` fields to a `model_prefix`
@@ -153,7 +154,7 @@ class Model(pydantic.BaseModel):
         return data
 
     @classmethod
-    def one(cls: type[typing.Self], data: DictConvertible | list[DictConvertible], *, prefix: str = "") -> typing.Self:
+    def one(cls: type[Self], data: DictConvertible | list[DictConvertible], *, prefix: str = "") -> Self:
         """Helper function to process a database result or result set into a single model instance.
 
         When dealing with list based children, a result set will contain a copy
@@ -164,7 +165,8 @@ class Model(pydantic.BaseModel):
         the final unique parent object.
         """
         if isinstance(data, list):
-            results = cls.from_results(data, prefix=prefix)
+            # Any list is treated as a result set, including a list of (key, value) pairs.
+            results = cls.from_results(typing.cast("list[DictConvertible]", data), prefix=prefix)
             result = results[0]
         else:
             result = cls.from_result(data, prefix=prefix)
@@ -172,12 +174,12 @@ class Model(pydantic.BaseModel):
         return result
 
     @classmethod
-    def all(cls: type[typing.Self], data: list[DictConvertible], *, prefix: str = "") -> typing.Self:
+    def all(cls: type[Self], data: list[DictConvertible], *, prefix: str = "") -> list[Self]:
         """Helper function to process a database result set into multiple model instances."""
         return cls.from_results(data, prefix=prefix)
 
     @classmethod
-    def from_result(cls: type[typing.Self], result: DictConvertible, *, prefix: str = "") -> typing.Self:
+    def from_result(cls: type[Self], result: DictConvertible, *, prefix: str = "") -> Self:
         """Process a single database result object into a Model instance.
 
         If the model contains lists of child Models, use `Model.one(results)`,
@@ -193,7 +195,7 @@ class Model(pydantic.BaseModel):
         return cls(**data)
 
     @classmethod
-    def _flatten_data(cls: type[typing.Self], data: list[dict], list_fields: dict[str, bool]) -> list[dict]:
+    def _flatten_data(cls: type[Self], data: list[dict], list_fields: dict[str, bool]) -> list[dict]:
         """Flatten child list fields and maintain uniqueness (and order) of parent objects."""
         child_data = defaultdict(lambda: defaultdict(list))
         # Extract all child objects for each parent object
@@ -226,11 +228,11 @@ class Model(pydantic.BaseModel):
 
     @classmethod
     def from_results(
-        cls: type[typing.Self],
+        cls: type[Self],
         results: typing.Sequence[DictConvertible],
         *,
         prefix: str = "",
-    ) -> list[typing.Self]:
+    ) -> list[Self]:
         """Convert a result set to a list of model instances.
 
         If the model contains `list[Model]` fields, flatten the data to ensure
