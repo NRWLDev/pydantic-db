@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from pydantic_db import Model
+from pydantic_db import Model, NoResultError
 from tests.model import ModelA, ModelB, ModelC, ModelD, ModelE, ModelF, ModelG
 
 
@@ -82,6 +82,27 @@ class TestModel:
         assert models == [
             ModelA(id=1, a="x"),
         ]
+
+
+class TestOne:
+    def test_single_row(self):
+        assert ModelA.one({"id": 1, "a": "x"}) == ModelA(id=1, a="x")
+
+    def test_result_set_list(self):
+        assert ModelA.one([{"id": 1, "a": "x"}]) == ModelA(id=1, a="x")
+
+    def test_result_set_tuple(self):
+        assert ModelA.one(({"id": 1, "a": "x"},)) == ModelA(id=1, a="x")
+
+    def test_result_set_with_prefix(self):
+        assert ModelA.one([{"p__id": 1, "p__a": "x"}], prefix="p__") == ModelA(id=1, a="x")
+
+    def test_empty_result_set_raises(self):
+        with pytest.raises(NoResultError, match="No rows to build a ModelA from"):
+            ModelA.one([])
+
+    def test_no_result_error_is_lookup_error(self):
+        assert issubclass(NoResultError, LookupError)
 
 
 class TestNestedModel:

@@ -66,6 +66,26 @@ results = cursor.fetchall()
 users = User.from_results(results)
 ```
 
+Rows can be any mapping-like object, as returned by sqlite3 (`sqlite3.Row`),
+asyncpg, psycopg (dict cursors) and MySQL (dictionary cursors).
+
+## one
+
+To build a single model from either a row or a result set, use `Model.one`.
+A model with a `list[Model]` field (see nested models) comes back as one row per
+child, and `Model.one` merges those rows into a single instance. If the result
+set has no rows, it raises `NoResultError`, a `LookupError`.
+
+```python
+from pydantic_db import NoResultError
+
+cursor.execute("SELECT * FROM my_user WHERE id = ?", (user_id,))
+try:
+    user = User.one(cursor.fetchall())
+except NoResultError:
+    user = None
+```
+
 ## Nested models
 
 For more complicated queries returning a nested object, models can be nested. To
