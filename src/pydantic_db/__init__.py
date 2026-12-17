@@ -3,9 +3,9 @@ from __future__ import annotations
 import types
 import typing
 from collections import defaultdict
+from typing import Self
 
 import pydantic
-from typing_extensions import Self
 
 DictConvertible = typing.Mapping[str, typing.Any] | typing.Iterable[tuple[str, typing.Any]]
 
