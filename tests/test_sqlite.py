@@ -13,6 +13,14 @@ def cursor():
 
 
 class TestModel:
+    def test_one_row(self, cursor):
+        cursor.execute("select 1 as id, 'x' as a")
+        assert ModelA.one(cursor.fetchone()) == ModelA(id=1, a="x")
+
+    def test_one_result_set(self, cursor):
+        cursor.execute("select 1 as id, 'x' as a")
+        assert ModelA.one(cursor.fetchall()) == ModelA(id=1, a="x")
+
     def test_from_result(self, cursor):
         cursor.execute("select 1 as id, 'x' as a")
         r = cursor.fetchone()

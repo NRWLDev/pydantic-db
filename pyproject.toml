@@ -149,6 +149,8 @@ skip_covered = true
 exclude_lines = [
     "# pragma: no cover",
     "if t.TYPE_CHECKING:",
+    # Protocol and overload stubs: one-line definitions whose body is `...`.
+    '^\s*def .*: \.\.\.(\s*#.*)?$',
 ]
 
 [tool.coverage.run]

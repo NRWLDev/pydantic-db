@@ -7,7 +7,22 @@ from typing import Self
 
 import pydantic
 
-DictConvertible = typing.Mapping[str, typing.Any] | typing.Iterable[tuple[str, typing.Any]]
+
+@typing.runtime_checkable
+class DictConvertible(typing.Protocol):
+    """A single database row: anything `dict()` can convert by key, such as `sqlite3.Row` or an asyncpg `Record`."""
+
+    def keys(self) -> typing.Iterable[str]: ...
+
+    def __getitem__(self, key: str, /) -> typing.Any: ...  # noqa: ANN401
+
+
+class NoResultError(LookupError):
+    """Raised by `Model.one` when a result set contains no rows."""
+
+
+class MultipleResultsError(LookupError):
+    """Raised by `Model.one` when a result set contains more than one parent object."""
 
 
 class ModelConfig(typing.NamedTuple):
@@ -154,7 +169,7 @@ class Model(pydantic.BaseModel):
         return data
 
     @classmethod
-    def one(cls: type[Self], data: DictConvertible | list[DictConvertible], *, prefix: str = "") -> Self:
+    def one(cls: type[Self], data: DictConvertible | typing.Sequence[DictConvertible], *, prefix: str = "") -> Self:
         """Helper function to process a database result or result set into a single model instance.
 
         When dealing with list based children, a result set will contain a copy
@@ -163,18 +178,25 @@ class Model(pydantic.BaseModel):
         `Model.from_result`. `Model.one` will process a single result or a
         result set to flatten any child lists into a single field and return
         the final unique parent object.
-        """
-        if isinstance(data, list):
-            # Any list is treated as a result set, including a list of (key, value) pairs.
-            results = cls.from_results(typing.cast("list[DictConvertible]", data), prefix=prefix)
-            result = results[0]
-        else:
-            result = cls.from_result(data, prefix=prefix)
 
-        return result
+        Raises `NoResultError` if a result set contains no rows, and
+        `MultipleResultsError` if it contains more than one parent object, which
+        means the query was not restricted to a single parent.
+        """
+        if isinstance(data, DictConvertible):
+            return cls.from_result(data, prefix=prefix)
+
+        results = cls.from_results(data, prefix=prefix)
+        if not results:
+            msg = f"No rows to build a {cls.__name__} from."
+            raise NoResultError(msg)
+        if len(results) > 1:
+            msg = f"Expected rows for one {cls.__name__}, got {len(results)}."
+            raise MultipleResultsError(msg)
+        return results[0]
 
     @classmethod
-    def all(cls: type[Self], data: list[DictConvertible], *, prefix: str = "") -> list[Self]:
+    def all(cls: type[Self], data: typing.Sequence[DictConvertible], *, prefix: str = "") -> list[Self]:
         """Helper function to process a database result set into multiple model instances."""
         return cls.from_results(data, prefix=prefix)
 

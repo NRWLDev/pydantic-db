@@ -17,6 +17,12 @@ async def db_session(postgres_dsn):
 
 
 class TestModel:
+    async def test_one_row(self, db_session):
+        assert ModelA.one(await db_session.fetchrow("select 1 as id, 'x' as a")) == ModelA(id=1, a="x")
+
+    async def test_one_result_set(self, db_session):
+        assert ModelA.one(await db_session.fetch("select 1 as id, 'x' as a")) == ModelA(id=1, a="x")
+
     async def test_from_result(self, db_session):
         r = await db_session.fetchrow("select 1 as id, 'x' as a")
         model = ModelA.from_result(r)
