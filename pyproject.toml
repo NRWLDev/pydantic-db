@@ -40,7 +40,7 @@ dependencies = [
 [project.urls]
 homepage = "https://github.com/NRWLDev/pydantic-db"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     # Tests
     "anys",
