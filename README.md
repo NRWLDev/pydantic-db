@@ -89,6 +89,7 @@ class Vehicle(Model):
     name: str
     owner: User
 
+
 db = sqlite3.connect(":memory:")
 db.row_factory = sqlite3.Row
 

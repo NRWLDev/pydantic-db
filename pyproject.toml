@@ -52,7 +52,7 @@ dev = [
     "pytest-env >= 0.8.1",
 
     # Style
-    "ruff >= 0.6.4",
+    "ruff >= 0.17.7",
     "prek>=0.3.4",
     "ty >= 1.0.0",
 
@@ -163,6 +163,7 @@ output-format = "concise"
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+    "CPY",
     "D",
     "FIX",
     "TD003",
