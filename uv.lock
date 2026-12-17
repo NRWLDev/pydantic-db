@@ -675,7 +675,7 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 dev = [
     { name = "anys" },
     { name = "asyncpg" },
@@ -695,25 +695,28 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "anys", marker = "extra == 'dev'" },
-    { name = "asyncpg", marker = "extra == 'dev'", specifier = ">=0.29.0" },
-    { name = "changelog-gen", marker = "extra == 'dev'", specifier = ">=0.12" },
-    { name = "dsnparse", marker = "extra == 'dev'", specifier = ">=0.2.1" },
     { name = "eval-type-backport", specifier = ">=0.2.2" },
-    { name = "mysql-connector-python", marker = "extra == 'dev'", specifier = ">=9.3.0" },
-    { name = "prek", marker = "extra == 'dev'", specifier = ">=0.3.4" },
-    { name = "psycopg2", marker = "extra == 'dev'", specifier = ">=2.9.10" },
     { name = "pydantic", specifier = ">=2" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.2" },
-    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.5" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.1.0" },
-    { name = "pytest-env", marker = "extra == 'dev'", specifier = ">=0.8.1" },
-    { name = "pytest-random-order", marker = "extra == 'dev'", specifier = ">=1.1.1" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.4" },
-    { name = "ty", marker = "extra == 'dev'", specifier = ">=1.0.0" },
     { name = "typing-extensions", specifier = ">=4.6" },
 ]
-provides-extras = ["dev"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "anys" },
+    { name = "asyncpg", specifier = ">=0.29.0" },
+    { name = "changelog-gen", specifier = ">=0.12" },
+    { name = "dsnparse", specifier = ">=0.2.1" },
+    { name = "mysql-connector-python", specifier = ">=9.3.0" },
+    { name = "prek", specifier = ">=0.3.4" },
+    { name = "psycopg2", specifier = ">=2.9.10" },
+    { name = "pytest", specifier = ">=8.0.2" },
+    { name = "pytest-asyncio", specifier = ">=0.23.5" },
+    { name = "pytest-cov", specifier = ">=4.1.0" },
+    { name = "pytest-env", specifier = ">=0.8.1" },
+    { name = "pytest-random-order", specifier = ">=1.1.1" },
+    { name = "ruff", specifier = ">=0.6.4" },
+    { name = "ty", specifier = ">=1.0.0" },
+]
 
 [[package]]
 name = "pygments"
