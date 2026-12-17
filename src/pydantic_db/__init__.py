@@ -21,6 +21,10 @@ class NoResultError(LookupError):
     """Raised by `Model.one` when a result set contains no rows."""
 
 
+class MultipleResultsError(LookupError):
+    """Raised by `Model.one` when a result set contains more than one parent object."""
+
+
 class ModelConfig(typing.NamedTuple):
     """Simple configuration to track details extracted from annotations."""
 
@@ -175,7 +179,9 @@ class Model(pydantic.BaseModel):
         result set to flatten any child lists into a single field and return
         the final unique parent object.
 
-        Raises `NoResultError` if a result set contains no rows.
+        Raises `NoResultError` if a result set contains no rows, and
+        `MultipleResultsError` if it contains more than one parent object, which
+        means the query was not restricted to a single parent.
         """
         if isinstance(data, DictConvertible):
             return cls.from_result(data, prefix=prefix)
@@ -184,6 +190,9 @@ class Model(pydantic.BaseModel):
         if not results:
             msg = f"No rows to build a {cls.__name__} from."
             raise NoResultError(msg)
+        if len(results) > 1:
+            msg = f"Expected rows for one {cls.__name__}, got {len(results)}."
+            raise MultipleResultsError(msg)
         return results[0]
 
     @classmethod

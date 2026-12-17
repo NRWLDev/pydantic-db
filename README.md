@@ -74,7 +74,9 @@ asyncpg, psycopg (dict cursors) and MySQL (dictionary cursors).
 To build a single model from either a row or a result set, use `Model.one`.
 A model with a `list[Model]` field (see nested models) comes back as one row per
 child, and `Model.one` merges those rows into a single instance. If the result
-set has no rows, it raises `NoResultError`, a `LookupError`.
+set has no rows, it raises `NoResultError`. If the rows describe more than one
+parent, the query was not restricted to a single parent, and it raises
+`MultipleResultsError`. Both are `LookupError`s.
 
 ```python
 from pydantic_db import NoResultError

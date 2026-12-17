@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from pydantic_db import Model, NoResultError
+from pydantic_db import Model, MultipleResultsError, NoResultError
 from tests.model import ModelA, ModelB, ModelC, ModelD, ModelE, ModelF, ModelG
 
 
@@ -101,8 +101,13 @@ class TestOne:
         with pytest.raises(NoResultError, match="No rows to build a ModelA from"):
             ModelA.one([])
 
-    def test_no_result_error_is_lookup_error(self):
+    def test_multiple_parents_raise(self):
+        with pytest.raises(MultipleResultsError, match="Expected rows for one ModelA, got 2"):
+            ModelA.one([{"id": 1, "a": "x"}, {"id": 2, "a": "y"}])
+
+    def test_errors_are_lookup_errors(self):
         assert issubclass(NoResultError, LookupError)
+        assert issubclass(MultipleResultsError, LookupError)
 
 
 class TestNestedModel:
@@ -392,6 +397,15 @@ class TestComplexScenarios:
                 NestedListModel(id=2, children=[Basic(id=1), Basic(id=2)]),
             ],
         )
+
+    def test_multi_layer_list_nesting_one_multiple_parents_raise(self):
+        results = [
+            {"id": 0, "models__id": 1, "models__children__id": None},
+            {"id": 1, "models__id": 2, "models__children__id": 1},
+        ]
+
+        with pytest.raises(MultipleResultsError, match="Expected rows for one Complex, got 2"):
+            Complex.one(results)
 
     def test_circular_model_fields(self):
         assert CircularA._pdb_model_fields() == {
