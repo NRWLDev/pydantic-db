@@ -57,7 +57,7 @@ dev = [
     # Style
     "ruff >= 0.6.4",
     "prek>=0.3.4",
-    "ty >= 0.0.17",
+    "ty >= 1.0.0",
 
     # release
     "changelog-gen >= 0.12",
