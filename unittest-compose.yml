@@ -1,19 +1,19 @@
 ---
-version: '3'
 services:
-  pdb_postgres_unit:
+  pydantic_db_postgres_unit:
     image: postgres:14-alpine
-    container_name: pdb-postgres-test
+    container_name: pydantic-db-postgres-test
     ports:
-      - "5435:5432"
+      - "5438:5432"
     environment:
       POSTGRES_PASSWORD: password
       POSTGRES_USER: unit
       POSTGRES_DB: unit
     networks:
-      - pdb-unit
+      - pydantic-db-unit
 
-  pdb_mysql_unit:
+  pydantic_db_mysql_unit:
+    container_name: pydantic-db-mysql-test
     image: mysql:5.7
     environment:
       MYSQL_DATABASE: 'unit'
@@ -24,12 +24,12 @@ services:
       # Password for root access
       MYSQL_ROOT_PASSWORD: 'password'
     ports:
-      - '3306:3306'
+      - '3307:3306'
     expose:
       # Opens port 3306 on the container
       - '3306'
     networks:
-      - pdb-unit
+      - pydantic-db-unit
 
 networks:
-  pdb-unit:
+  pydantic-db-unit:
