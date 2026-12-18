@@ -289,12 +289,12 @@ class Model(pydantic.BaseModel):
         cls,
         base_table: str | None = None,
         seen: set[type[Model]] | None = None,
-    ) -> dict[tuple[str, ...], type[typing.Any] | None]:
+    ) -> dict[tuple[str, ...], typing.Any]:
         """Extract nested field name tuples and the associated field type annotation."""
         # Prevent nested circular dependencies upon seeing an ancestor
         seen = seen or set()
         seen.add(cls)
-        columns: dict[tuple[str, ...], type[typing.Any] | None] = {}
+        columns: dict[tuple[str, ...], typing.Any] = {}
         model_fields = cls._pdb_model_fields()
 
         for field, field_data in cls.model_fields.items():
